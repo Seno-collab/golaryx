@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.golaryx</groupId>
+    <artifactId>golaryx-backend</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+  </parent>
+  <artifactId>golaryx-applications</artifactId>
+  <packaging>pom</packaging>
+  <name>Golaryx Applications</name>
+
+  <modules>
+    <module>banking</module>
+    <module>commerce</module>
+    <module>payment</module>
+  </modules>
+
+  <dependencies>
+    <dependency>
+      <groupId>com.golaryx</groupId>
+      <artifactId>logger</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.golaryx</groupId>
+      <artifactId>redis</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+  </dependencies>
+</project>

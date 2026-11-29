@@ -26,9 +26,40 @@ profile.cov
 go.work
 go.work.sum
 
-# env file
+# Local environment and credentials
 .env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+.ssh/
+/.docker/config.json
+/secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
 
-# Editor/IDE
-# .idea/
-# .vscode/
+# Local database files and logs
+/backups/
+*.mv.db
+*.trace.db
+*.lock.db
+*.sql.gz
+*.dump
+*.rdb
+*.aof
+*.log
+
+# Editor and OS files
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store

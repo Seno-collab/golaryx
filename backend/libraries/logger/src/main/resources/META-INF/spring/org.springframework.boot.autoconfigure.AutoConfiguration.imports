@@ -1,0 +1,2 @@
+com.golaryx.logger.autoconfigure.LoggerAutoConfiguration
+com.golaryx.logger.autoconfigure.HttpLoggingAutoConfiguration
