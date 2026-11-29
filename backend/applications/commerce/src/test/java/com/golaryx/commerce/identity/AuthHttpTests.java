@@ -12,6 +12,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import com.golaryx.commerce.bootstrap.CommerceApplication;
 import com.golaryx.jwt.JwtTokens;
@@ -75,12 +76,49 @@ class AuthHttpTests {
     }
 
     @Test
+    void echoesValidUuidV7AndGeneratesTraceIdsForDeniedRequests(CapturedOutput output) throws Exception {
+        String header = "X-Trace-Id";
+        String valid = "017f22e2-79b0-7cc3-98c4-dc0c0c07398f";
+        String invalid = "89bc0dfc-a6ba-4dc2-9cd9-7c0fce97632a";
+        String path = "/test/identity/principal";
+
+        var forwarded = send(request(path).header(header, valid).GET());
+        assertThat(forwarded.statusCode()).isEqualTo(401);
+        assertThat(forwarded.headers().allValues(header)).containsExactly(valid);
+
+        long before = System.currentTimeMillis();
+        var replaced = send(request(path).header(header, invalid).GET());
+        var generated = send(request(path).GET());
+        assertThat(replaced.statusCode()).isEqualTo(401);
+        assertThat(generated.statusCode()).isEqualTo(401);
+        String replacementId = replaced.headers().firstValue(header).orElseThrow();
+        String generatedId = generated.headers().firstValue(header).orElseThrow();
+        assertThat(replacementId).isNotEqualTo(generatedId);
+        for (String id : List.of(replacementId, generatedId)) {
+            UUID uuid = UUID.fromString(id);
+            assertThat(uuid.version()).isEqualTo(7);
+            assertThat(uuid.variant()).isEqualTo(2);
+            assertThat(uuid.getMostSignificantBits() >>> 16).isBetween(before, System.currentTimeMillis());
+        }
+
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
+            List<String> logs = output.getAll().lines().filter(line -> line.contains("http method=")).toList();
+            for (String id : List.of(valid, replacementId, generatedId)) {
+                assertThat(logs).anySatisfy(line -> assertThat(line)
+                        .contains("traceId=" + id, "http method=GET route=- status=401"));
+            }
+            assertThat(logs).noneMatch(line -> line.contains(invalid));
+        });
+    }
+
+    @Test
     void masksAuthAndNestedJsonInLogsWithoutChangingHttpBodies(CapturedOutput output) throws Exception {
         String email = "http-logging@example.test";
         String credentials = CREDENTIALS.replace("Customer@Example.Test", email);
         assertThat(send(post("/api/auth/register", credentials)).statusCode()).isEqualTo(201);
         var login = send(post("/api/auth/login", credentials));
         assertThat(login.statusCode()).isEqualTo(200);
+        String loginTraceId = login.headers().firstValue("X-Trace-Id").orElseThrow();
         var loginBody = json.readTree(login.body());
         String accessToken = loginBody.get("accessToken").asString();
         String refreshToken = loginBody.get("refreshToken").asString();
@@ -105,6 +143,7 @@ class AuthHttpTests {
         await().atMost(Duration.ofSeconds(5)).untilAsserted(() -> {
             List<String> logs = output.getAll().lines().filter(line -> line.contains("http method=")).toList();
             assertThat(logs).anySatisfy(line -> assertThat(line).contains("route=/api/auth/login status=200",
+                    "traceId=" + loginTraceId,
                     "requestBody={\"email\":\"***\",\"password\":\"***\"}",
                     "\"accessToken\":\"***\"", "\"refreshToken\":\"***\""));
             assertThat(logs).anySatisfy(line -> assertThat(line).contains("route=- status=401"));

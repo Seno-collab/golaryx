@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property name="LOG_CORRELATION_PATTERN" value="${LOG_CORRELATION_PATTERN:-[traceId=%X{traceId:--}] }"/>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+  <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+
+  <springProperty name="serviceName" source="spring.application.name" defaultValue="application"/>
+  <springProperty name="logDirectory" source="golaryx.logging.file.directory" defaultValue="./logs"/>
+  <springProperty name="logZone" source="golaryx.logging.file.time-zone" defaultValue="Asia/Ho_Chi_Minh"/>
+  <springProperty name="maxFileSize" source="golaryx.logging.file.max-file-size" defaultValue="50MB"/>
+  <springProperty name="maxHistory" source="golaryx.logging.file.max-history" defaultValue="7"/>
+  <springProperty name="totalSizeCap" source="golaryx.logging.file.total-size-cap" defaultValue="1GB"/>
+
+  <appender name="DAILY_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+      <fileNamePattern>${logDirectory}/${serviceName}.%d{yyyy-MM-dd,${logZone}}.%i.log</fileNamePattern>
+      <maxFileSize>${maxFileSize}</maxFileSize>
+      <maxHistory>${maxHistory}</maxHistory>
+      <totalSizeCap>${totalSizeCap}</totalSizeCap>
+      <cleanHistoryOnStart>true</cleanHistoryOnStart>
+    </rollingPolicy>
+    <encoder>
+      <charset>UTF-8</charset>
+      <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX,${logZone}} %-5level [%thread] [traceId=%X{traceId:--}] %logger{40} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+    <appender-ref ref="DAILY_FILE"/>
+  </root>
+</configuration>

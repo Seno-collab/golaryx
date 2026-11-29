@@ -1,2 +1,3 @@
 com.golaryx.logger.autoconfigure.LoggerAutoConfiguration
+com.golaryx.logger.autoconfigure.TraceIdAutoConfiguration
 com.golaryx.logger.autoconfigure.HttpLoggingAutoConfiguration

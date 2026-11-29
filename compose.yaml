@@ -9,6 +9,8 @@ services:
       - "127.0.0.1:${COMMERCE_PORT:-8080}:8080"
     environment:
       SPRING_PROFILES_ACTIVE: external
+      LOGGING_CONFIG: classpath:golaryx/logback-spring.xml
+      GOLARYX_LOGGING_FILE_DIRECTORY: /app/logs
       COMMERCE_DB_URL: jdbc:postgresql://postgres:5432/commerce
       COMMERCE_DB_USER: commerce
       COMMERCE_DB_PASSWORD: ${COMMERCE_DB_PASSWORD:?Set COMMERCE_DB_PASSWORD in .env}
@@ -16,6 +18,13 @@ services:
       COMMERCE_JWT_SECRET: ${COMMERCE_JWT_SECRET:?Set COMMERCE_JWT_SECRET in .env}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    volumes:
+      - commerce-logs:/app/logs
+    logging:
+      driver: local
+      options:
+        max-size: "20m"
+        max-file: "3"
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,5 +81,6 @@ networks:
     internal: true
 
 volumes:
+  commerce-logs:
   commerce-postgres:
   commerce-redis:

@@ -73,11 +73,18 @@ public final class HttpLoggingFilter extends OncePerRequestFilter {
     }
 
     private static void logOnAsyncCompletion(HttpServletRequest request, HttpServletResponse response, long start) {
+        String traceId = TraceIdFilter.getTraceId(request);
         try {
             request.getAsyncContext().addListener(new AsyncListener() {
                 @Override
                 public void onComplete(AsyncEvent event) {
-                    logExchange(request, response.getStatus(), start, "-", "-");
+                    String previous = TraceIdFilter.bindToMdc(traceId);
+                    try {
+                        logExchange(request, response.getStatus(), start, "-", "-");
+                    }
+                    finally {
+                        TraceIdFilter.bindToMdc(previous);
+                    }
                 }
 
                 @Override
